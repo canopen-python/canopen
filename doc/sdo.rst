@@ -75,7 +75,7 @@ Variables can be opened as readable or writable file objects which can be useful
 when dealing with large amounts of data::
 
     # Open the Store EDS variable as a file like object
-    with node.sdo[0x1021].open('r', encoding='ascii') as infile,
+    with node.sdo[0x1021].open('r', encoding='ascii') as infile, \
             open('out.eds', 'w', encoding='ascii') as outfile:
 
        # Iteratively read lines from node and write to file

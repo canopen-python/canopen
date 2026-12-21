@@ -407,6 +407,27 @@ class TestEDS(unittest.TestCase):
                     dest.seek(io.SEEK_SET)
                     self.verify_od(dest, doctype)
 
+    def test_export_eds_file_info_not_shared_between_calls(self):
+        # Each export must use the FileInfo of its own object dictionary,
+        # not one left over from an earlier export (issue #691).
+        for date in ("01-01-2001", "02-02-2002"):
+            with self.subTest(date=date):
+                source = io.StringIO(
+                    f"[FileInfo]\nCreationDate={date}\n[DeviceInfo]\n")
+                source.name = "device.eds"
+                od = canopen.import_od(source)
+                with io.StringIO() as dest:
+                    canopen.export_od(od, dest, "eds")
+                    self.assertIn(f"CreationDate={date}",
+                                  dest.getvalue().splitlines())
+
+    def test_export_eds_does_not_modify_file_info_argument(self):
+        from canopen.objectdictionary.eds import export_eds
+        file_info = {"Description": "test"}
+        with io.StringIO() as dest:
+            export_eds(self.od, dest, file_info=file_info)
+        self.assertEqual(file_info, {"Description": "test"})
+
     def test_export_eds_to_stdout(self):
         import contextlib
         with contextlib.redirect_stdout(io.StringIO()) as f:

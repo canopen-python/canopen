@@ -268,6 +268,9 @@ def _encode_to_eds(var_type: int, value: Any) -> Any:
         return value
     elif var_type in datatypes.FLOAT_TYPES:
         return value
+    elif var_type in datatypes.SIGNED_TYPES and value < 0:
+        # A literal 0x prefix before the minus sign would produce e.g. 0x-C.
+        return f"{value:d}"
     else:
         return f"0x{value:02X}"
 

@@ -295,6 +295,24 @@ class TestEDS(unittest.TestCase):
         with io.StringIO() as dest:
             canopen.export_od(od, dest, 'eds')
 
+    def test_roundtrip_negative_integer_values(self):
+        od = canopen.ObjectDictionary()
+        var = canopen.objectdictionary.ODVariable("Offset", 0x2000)
+        var.data_type = canopen.objectdictionary.INTEGER16
+        var.default = -12
+        var.value = -32768
+        od.add_object(var)
+
+        for doc_type in ("eds", "dcf"):
+            with self.subTest(doc_type=doc_type), io.StringIO() as dest:
+                canopen.export_od(od, dest, doc_type)
+                dest.name = f"mock.{doc_type}"
+                dest.seek(0)
+                restored = canopen.import_od(dest)[0x2000]
+                self.assertEqual(restored.default, -12)
+                if doc_type == "dcf":
+                    self.assertEqual(restored.value, -32768)
+
     def test_reading_custom_options(self):
         """Custom options (unknown EDS keys) are collected in custom_options dict."""
         var = self.od[0x3061]

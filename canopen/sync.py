@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -41,13 +42,13 @@ class SyncProducer:
         if self._task is not None:
             raise RuntimeError("Periodic SYNC transmission task already running")
 
-        if period is not None:
-            self.period = period
-
-        if not self.period:
+        if period is None:
+            period = self.period
+        if period is None or not math.isfinite(period) or period <= 0:
             raise ValueError("A valid transmission period has not been given")
 
-        self._task = self.network.send_periodic(self.cob_id, b"", self.period)
+        self.period = period
+        self._task = self.network.send_periodic(self.cob_id, b"", period)
 
     def stop(self):
         """Stop periodic transmission of SYNC message."""

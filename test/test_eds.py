@@ -2,9 +2,11 @@ import io
 import os
 import unittest
 from configparser import RawConfigParser
+from unittest.mock import Mock, patch
 
 import canopen
-from canopen.objectdictionary.eds import _signed_int_from_hex, build_variable
+from canopen.objectdictionary.eds import _signed_int_from_hex, build_variable, import_from_node
+from canopen.sdo import SdoClient
 from canopen.utils import pretty_index
 
 from .util import DATATYPES_EDS, SAMPLE_EDS, tmp_file
@@ -482,6 +484,30 @@ class TestEDS(unittest.TestCase):
                                      f" mismatch on {pretty_index(evar.index, evar.subindex)}")
 
                 self.assertEqual(self.od.comments, exported_od.comments)
+
+
+class TestImportFromNode(unittest.TestCase):
+    def setUp(self):
+        self.network = canopen.Network()
+        self.listener = Mock()
+        self.network.subscribe(0x582, self.listener)
+
+    def assert_listener_preserved(self):
+        frame = (0x582, bytes(8), 1.0)
+        self.network.notify(*frame)
+        self.listener.assert_called_once_with(*frame)
+        self.assertEqual(self.network.subscribers[0x582], [self.listener])
+
+    def test_preserve_listener_after_upload(self):
+        with patch.object(SdoClient, "open", return_value=io.StringIO("[DeviceInfo]\n")):
+            self.assertIsInstance(import_from_node(2, self.network), canopen.ObjectDictionary)
+        self.assert_listener_preserved()
+
+    def test_preserve_listener_after_failed_upload(self):
+        with patch.object(SdoClient, "open", side_effect=canopen.SdoCommunicationError):
+            with self.assertLogs("canopen.objectdictionary.eds", level="ERROR"):
+                self.assertIsNone(import_from_node(2, self.network))
+        self.assert_listener_preserved()
 
 
 if __name__ == "__main__":

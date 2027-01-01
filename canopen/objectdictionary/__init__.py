@@ -179,6 +179,9 @@ class ObjectDictionary(MutableMapping):
             :class:`~canopen.objectdictionary.ODArray`.
         """
         obj.parent = self
+        previous = self.indices.get(obj.index)
+        if previous is not None and self.names.get(previous.name) is previous:
+            del self.names[previous.name]
         self.indices[obj.index] = obj
         self.names[obj.name] = obj
 
@@ -254,6 +257,9 @@ class ODRecord(MutableMapping):
     def add_member(self, variable: ODVariable) -> None:
         """Adds a :class:`~canopen.objectdictionary.ODVariable` to the record."""
         variable.parent = self
+        previous = self.subindices.get(variable.subindex)
+        if previous is not None and self.names.get(previous.name) is previous:
+            del self.names[previous.name]
         self.subindices[variable.subindex] = variable
         self.names[variable.name] = variable
 
@@ -322,6 +328,9 @@ class ODArray(Mapping):
     def add_member(self, variable: ODVariable) -> None:
         """Adds a :class:`~canopen.objectdictionary.ODVariable` to the record."""
         variable.parent = self
+        previous = self.subindices.get(variable.subindex)
+        if previous is not None and self.names.get(previous.name) is previous:
+            del self.names[previous.name]
         self.subindices[variable.subindex] = variable
         self.names[variable.name] = variable
 

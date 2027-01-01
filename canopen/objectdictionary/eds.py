@@ -413,7 +413,7 @@ def export_eds(
     od: ObjectDictionary,
     dest: TextIO,
     file_info: Optional[dict[str, Any]] = None,
-    device_commisioning=False,
+    device_commisioning: bool = False,
 ):
     def export_object(obj, eds):
         if isinstance(obj, ODVariable):
@@ -491,7 +491,7 @@ def export_eds(
 
     eds = RawConfigParser()
     # both disables lowercasing, and allows int keys
-    eds.optionxform = str
+    eds.optionxform = lambda optionstr: str(optionstr)  # type: ignore[method-assign]
 
     from datetime import datetime as dt
     defmtime = dt.utcnow()

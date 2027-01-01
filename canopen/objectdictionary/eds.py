@@ -4,7 +4,7 @@ import copy
 import logging
 import re
 from configparser import NoOptionError, NoSectionError, RawConfigParser
-from typing import Any, TextIO, TYPE_CHECKING
+from typing import Any, Optional, TYPE_CHECKING, TextIO
 
 from canopen.objectdictionary import (
     ODArray,
@@ -401,11 +401,20 @@ def copy_variable(eds, section, subindex, src_var):
     return var
 
 
-def export_dcf(od: ObjectDictionary, dest: TextIO, fileInfo={}):
+def export_dcf(
+    od: ObjectDictionary,
+    dest: TextIO,
+    fileInfo: Optional[dict[str, Any]] = None,
+):
     return export_eds(od, dest, fileInfo, True)
 
 
-def export_eds(od: ObjectDictionary, dest: TextIO, file_info={}, device_commisioning=False):
+def export_eds(
+    od: ObjectDictionary,
+    dest: TextIO,
+    file_info: Optional[dict[str, Any]] = None,
+    device_commisioning: bool = False,
+):
     def export_object(obj, eds):
         if isinstance(obj, ODVariable):
             return export_variable(obj, eds)
@@ -482,7 +491,7 @@ def export_eds(od: ObjectDictionary, dest: TextIO, file_info={}, device_commisio
 
     eds = RawConfigParser()
     # both disables lowercasing, and allows int keys
-    eds.optionxform = str
+    eds.optionxform = lambda optionstr: str(optionstr)  # type: ignore[method-assign]
 
     from datetime import datetime as dt
     defmtime = dt.utcnow()
@@ -498,6 +507,7 @@ def export_eds(od: ObjectDictionary, dest: TextIO, file_info={}, device_commisio
             "EdsVersion": 4.2,
         }
 
+    file_info = {} if file_info is None else file_info.copy()
     file_info.setdefault("ModificationDate", defmtime.strftime("%m-%d-%Y"))
     file_info.setdefault("ModificationTime", defmtime.strftime("%I:%M%p"))
     for k, v in origFileInfo.items():

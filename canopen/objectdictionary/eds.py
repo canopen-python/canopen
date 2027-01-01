@@ -4,7 +4,7 @@ import copy
 import logging
 import re
 from configparser import NoOptionError, NoSectionError, RawConfigParser
-from typing import Any, TextIO, TYPE_CHECKING
+from typing import Any, Optional, TYPE_CHECKING, TextIO
 
 from canopen.objectdictionary import (
     ODArray,
@@ -412,7 +412,7 @@ def export_dcf(
 def export_eds(
     od: ObjectDictionary,
     dest: TextIO,
-    file_info=None,
+    file_info: Optional[dict[str, Any]] = None,
     device_commisioning=False,
 ):
     def export_object(obj, eds):

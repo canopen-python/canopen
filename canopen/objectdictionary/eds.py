@@ -494,12 +494,12 @@ def export_eds(od: ObjectDictionary, dest: TextIO, file_info={}, device_commisio
         origFileInfo = {
             # just set some defaults
             "CreationDate": defmtime.strftime("%m-%d-%Y"),
-            "CreationTime": defmtime.strftime("%I:%m%p"),
+            "CreationTime": defmtime.strftime("%I:%M%p"),
             "EdsVersion": 4.2,
         }
 
     file_info.setdefault("ModificationDate", defmtime.strftime("%m-%d-%Y"))
-    file_info.setdefault("ModificationTime", defmtime.strftime("%I:%m%p"))
+    file_info.setdefault("ModificationTime", defmtime.strftime("%I:%M%p"))
     for k, v in origFileInfo.items():
         file_info.setdefault(k, v)
 

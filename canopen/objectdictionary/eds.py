@@ -404,7 +404,7 @@ def copy_variable(eds, section, subindex, src_var):
 def export_dcf(
     od: ObjectDictionary,
     dest: TextIO,
-    fileInfo=None,
+    fileInfo: Optional[dict[str, Any]] = None,
 ):
     return export_eds(od, dest, fileInfo, True)
 
